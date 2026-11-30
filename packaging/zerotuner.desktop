@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ZeroTuner
+Name[zh_CN]=ZeroTuner 调音器
+Comment=Guitar, ukulele and bass tuner
+Comment[zh_CN]=吉他 / 尤克里里 / 贝斯调音器
+Exec=/usr/bin/zerotuner
+Icon=zerotuner
+Terminal=false
+Categories=AudioVideo;Audio;Education;

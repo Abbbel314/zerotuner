@@ -1,0 +1,36 @@
+{
+  "app_name": "ZeroTuner",
+  "package_name": "zerotuner",
+  "version": "0.1.0",
+  "store": {
+    "summary": "Guitar, ukulele and bass tuner: auto string detection, cents gauge and reference tones.",
+    "locales": {
+      "zh-CN": {
+        "summary": "吉他 / 尤克里里 / 贝斯调音器：拨一下自动认出是哪根弦，音分刻度尺 + 参考音，不用先选弦。"
+      }
+    },
+    "icon": "assets/images/icon.png",
+    "screenshots": [
+      "assets/images/screenshot01.png",
+      "assets/images/screenshot02.png",
+      "assets/images/screenshot03.png"
+    ],
+    "categories": ["Media", "Education"],
+    "permissions": {
+      "camera": false,
+      "microphone": true,
+      "imu": false,
+      "network": false,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    },
+    "author": {
+      "display_name": "abbbel",
+      "github": "Abbbel314"
+    },
+    "source_repo": "https://github.com/Abbbel314/zerotuner",
+    "license": "MIT",
+    "share_code": "ZTNR"
+  }
+}
