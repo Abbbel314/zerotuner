@@ -1,4 +1,6 @@
-# zerotuner · CardputerZero 调音器
+<p align="center"><img src="packaging/icon.png" width="88" alt="ZeroTuner"></p>
+
+# ZeroTuner · CardputerZero 调音器
 
 给 **吉他 / 尤克里里 / 贝斯** 调弦的 320×170 原生应用。直接写 `/dev/fb0`、读
 `/dev/input/event*`、走 ALSA 录放音，不依赖 X/Wayland，也不用 root。

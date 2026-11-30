@@ -10,9 +10,9 @@
 | `.deb` 包 | ✅ `dist/zerotuner_0.1.0_arm64.deb`（522 KB，26 个文件，结构已自检） |
 | `app-builder.json` | ✅ 已填（分类 Media + Education，权限只有 microphone=true） |
 | 商店截图 | ✅ 3 张，正好 320×170（`assets/images/screenshot0*.png`） |
-| 图标 | ✅ 256×256 正方形 |
+| 图标 | ✅ `packaging/icon.png`，256×256 正方形（官方文档就是这个路径）|
 | LICENSE | ✅ MIT |
-| GitHub 仓库 | ⬜ **需要建**（`source_repo` 必须真实可访问） |
+| GitHub 仓库 | ✅ 已推送 `github.com/Abbbel314/zerotuner`（main 分支）|
 | 真机演示视频 | ⬜ **需要设备**（首次上架强制要求） |
 | GitHub 登录 | ⬜ **需要你本人** |
 
@@ -45,8 +45,19 @@ cd /path/to/cpz-tuner
 /path/to/AppBuilder/czdev publish --deb dist/zerotuner_0.1.0_arm64.deb
 ```
 
-`czdev` 需要 `dpkg-deb`，所以第 3 步在 WSL/Debian 里跑。实在没有 Linux 环境，
-就把仓库丢给 AppBuilder 的 GitHub Actions 在线交叉编译，或者用网页上传：
+`czdev` 需要 `dpkg-deb`。这台 Windows 上没有它，但 `tools/` 下有一个纯 Python
+的替代实现（`tools/dpkg-deb.py`）加一个 20 KB 的启动器 `tools/dpkg-deb.exe`，
+用法和真 dpkg-deb 一致，czdev 能直接调用：
+
+```bash
+PYTHONPATH=/path/to/AppBuilder/scripts \
+PATH="/path/to/cpz-tuner/tools:$PATH" \
+python -m czdev publish --deb dist/zerotuner_0.1.0_arm64.deb
+```
+
+启动器源码在 `tools/dpkg-deb-launcher.c`，要重建就
+`gcc -O2 -s -o dpkg-deb.exe dpkg-deb-launcher.c`。没用 Linux 环境时，
+也可以把仓库丢给 AppBuilder 的 GitHub Actions 在线交叉编译，或用网页上传：
 <https://dev.cardputer.cc/>
 
 ## 视频怎么录

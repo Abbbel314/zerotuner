@@ -9,13 +9,16 @@
         "summary": "吉他 / 尤克里里 / 贝斯调音器：拨一下自动认出是哪根弦，音分刻度尺 + 参考音，不用先选弦。"
       }
     },
-    "icon": "assets/images/icon.png",
+    "icon": "packaging/icon.png",
     "screenshots": [
       "assets/images/screenshot01.png",
       "assets/images/screenshot02.png",
       "assets/images/screenshot03.png"
     ],
-    "categories": ["Media", "Education"],
+    "categories": [
+      "Media",
+      "Education"
+    ],
     "permissions": {
       "camera": false,
       "microphone": true,
