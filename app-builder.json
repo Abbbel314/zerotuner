@@ -3,10 +3,10 @@
   "package_name": "zerotuner",
   "version": "0.1.0",
   "store": {
-    "summary": "Guitar, ukulele and bass tuner: auto string detection, cents gauge and reference tones.",
+    "summary": "Guitar, ukulele and bass tuner with auto string detection and reference tones.",
     "locales": {
       "zh-CN": {
-        "summary": "吉他 / 尤克里里 / 贝斯调音器：拨一下自动认出是哪根弦，音分刻度尺 + 参考音，不用先选弦。"
+        "summary": "吉他 / 尤克里里 / 贝斯调音器：拨一下自动认出是哪根弦，带音分刻度与参考音。"
       }
     },
     "icon": "packaging/icon.png",
@@ -34,6 +34,7 @@
     },
     "source_repo": "https://github.com/Abbbel314/zerotuner",
     "license": "MIT",
-    "share_code": "ZTNR"
+    "share_code": "ZTNR",
+    "description": "ZeroTuner listens to your instrument through the microphone and shows which string you are playing, how far off it is in cents, and a needle gauge that settles when the string is in tune. You do not have to pick a string first: pluck any string and the matching one lights up. Lock a string when you want to fine-tune it, or play a reference tone and tune by ear.\n\nTwelve tunings across guitar (standard, Drop D, half-step down, DADGAD, Open G, Open D), ukulele (High-G, Low-G, baritone) and bass (4-string, Drop D, 5-string). A4 calibration switches between 440, 442, 435 and 415 Hz and every target frequency follows.\n\nDetection uses YIN on 44.1 kHz audio, accurate to within one cent across 60-1000 Hz, with median smoothing so the needle does not jump. The UI is built for the 320x170 display and the keyboard only, and runs directly on fbdev without X or Wayland."
   }
 }
