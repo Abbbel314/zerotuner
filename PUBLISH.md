@@ -72,9 +72,31 @@ zerotuner                  # 进界面
 
 30 秒足够：启动 → 拨 6 弦（指针动、显示 E2）→ 按 `4` 换尤克里里 → 按 `6` 听参考音 → Esc 退出。
 
+## 上传门户会查什么（最容易踩的一条）
+
+`.desktop` 里的 `Icon=` 必须写成**包内路径**，门户的 `site/debparse.js` 只认两种：
+
+```
+Icon=share/images/zerotuner.png                        # 相对 /usr/share/APPLaunch/
+Icon=usr/share/APPLaunch/share/images/zerotuner.png    # 或者写全
+```
+
+写裸名字 `zerotuner` 会被判「.desktop 声明的图标未打进包里」，同时商店图标为空。
+已上架的包（czweather、cardflash）用的都是第一种写法。
+
+上传前本地跑一次，结论和网页上完全一致（需要 node）：
+
+```bash
+python tools/check-portal.py
+# pass   .desktop: usr/share/APPLaunch/applications/zerotuner.desktop
+# pass   图标: usr/share/APPLaunch/share/images/zerotuner.png
+# 判定: pass
+```
+
 ## 发版前最后检查
 
 - [ ] `assets/images/` 里的截图和当前界面一致（改过 UI 就重新跑 `python preview.py` 并替换）
+- [ ] `python tools/check-portal.py` 判定 pass（`.desktop` 的 `Icon` 是包内路径）
 - [ ] `app-builder.json` 的 `version` 和 deb 文件名里的版本一致
 - [ ] `source_repo` 指向真实公开仓库
 - [ ] 权限声明只留 `microphone: true`（现在就是）
