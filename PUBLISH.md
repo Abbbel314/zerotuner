@@ -84,6 +84,12 @@ Icon=usr/share/APPLaunch/share/images/zerotuner.png    # 或者写全
 写裸名字 `zerotuner` 会被判「.desktop 声明的图标未打进包里」，同时商店图标为空。
 已上架的包（czweather、cardflash）用的都是第一种写法。
 
+**网页上传时，图标必须在表单里手动选。** 门户不会把 deb 里的图标带上去：
+前端只用 deb 解析结果判断"图标这项不为空"，提交时只发送手动挑选的那张
+（`if (storeIcon) body.append("icon", ...)`）。不选就会报
+「icon 必填：与 meta.json 同目录的 PNG 文件名」。
+同理，分享码输入框里的 `MYAP` 只是占位提示，值会被当真提交，服务端按模板占位驳回。
+
 上传前本地跑一次，结论和网页上完全一致（需要 node）：
 
 ```bash
