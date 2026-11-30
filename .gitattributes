@@ -1,0 +1,11 @@
+* text=auto
+# Linux 上跑的脚本必须 LF，否则 shebang 会变成 /bin/sh^M 直接报 bad interpreter
+*.sh text eol=lf
+*.desktop text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.ttf binary
+*.deb binary
