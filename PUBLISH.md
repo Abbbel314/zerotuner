@@ -40,7 +40,7 @@ git clone https://github.com/CardputerZero/AppBuilder.git
 cd AppBuilder && ./czdev login        # 浏览器里点授权
 
 # 3. 回到项目目录发布（deb 已经在 dist/ 里）
-cd /path/to/cpz-tuner
+cd /path/to/ZeroTuner
 /path/to/AppBuilder/czdev bump    --deb dist/zerotuner_0.1.0_arm64.deb
 /path/to/AppBuilder/czdev publish --deb dist/zerotuner_0.1.0_arm64.deb
 ```
@@ -51,7 +51,7 @@ cd /path/to/cpz-tuner
 
 ```bash
 PYTHONPATH=/path/to/AppBuilder/scripts \
-PATH="/path/to/cpz-tuner/tools:$PATH" \
+PATH="/path/to/ZeroTuner/tools:$PATH" \
 python -m czdev publish --deb dist/zerotuner_0.1.0_arm64.deb
 ```
 

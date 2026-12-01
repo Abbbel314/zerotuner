@@ -147,7 +147,7 @@ python -m unittest discover -s tests -v          # 34 个测试（算法 + 状�
 ## 文件结构
 
 ```
-cpz-tuner/            # 源码目录（发布名是 ZeroTuner）
+ZeroTuner/            # 源码目录
 ├── main.py              入口：--probe / --measure / --render-to / --simulate
 ├── sim.py               电脑端交互模拟器（套官方机身外壳，支持鼠标点键盘）
 ├── run-sim.bat          双击启动模拟器（自动找带 pygame 的 Python）
