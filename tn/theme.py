@@ -3,6 +3,7 @@
 W/H、标题栏、导航栏、色板、圆角都来自官方 Template（src/view/ui_const.h、theme.cpp），
 和 cpz-fileman 用的是同一套，切换应用看不出割裂感。
 """
+import os
 
 W, H = 320, 170
 
@@ -39,21 +40,130 @@ def rgb(hexstr):
 
 
 def mix(a, b, t):
+    """按比例混合两个颜色（t=0 全 a，t=1 全 b）。"""
     return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3))
 
 
-def resolve(appearance="dark", overrides=None):
-    tokens = TOKENS.get(appearance) or TOKENS["dark"]
+def _luma(c):
+    """相对亮度（WCAG），用来判断主色上该配深字还是白字。"""
+    def lin(v):
+        v = v / 255.0
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2])
+
+
+def _hex_ok(s):
+    s = (s or "").strip().lstrip("#")
+    return len(s) == 6 and all(ch in "0123456789abcdefABCDEF" for ch in s)
+
+
+def resolve(appearance="dark", overrides=None, accent=None):
+    """返回渲染用的颜色表（已经是 RGB 元组）。
+
+    accent：界面主色；给了就整个应用（选中态、图标、实心按钮）跟着变。
+    """
+    tokens = dict(TOKENS.get(appearance) or TOKENS["dark"])
+    extra = dict(overrides or {})
+    if accent and _hex_ok(accent):
+        extra.setdefault("primary", accent)
+    for k, v in extra.items():
+        if v:
+            tokens[k] = v
     c = {k: rgb(v) for k, v in tokens.items()}
+    # 选中态：主色低透明度压在背景上，和 Naive UI 的 selected 观感一致
     c["sel"] = mix(c["body"], c["primary"], 0.20)
     c["sel_row"] = mix(c["card"], c["primary"], 0.20)
     c["shadow"] = mix(c["body"], (0, 0, 0), 0.45)
+    # 深色底用深压暗，浅色底用浅压暗（不然弹窗底衬会糊成一片黑）
     c["scrim"] = mix(c["body"], (0, 0, 0), 0.55 if appearance != "light" else 0.30)
     c["track"] = mix(c["button"], c["border"], 0.35)
-    c["on_primary"] = (255, 255, 255) if appearance == "light" else (10, 12, 14)
-    for k, v in (overrides or {}).items():
-        c[k] = rgb(v) if isinstance(v, str) else v
+    # 主色/错误色实心按钮上的文字按**主色亮度**决定（原来按深浅主题定，
+    # 换了个深色主色配浅色主题就会糊掉）
+    c["on_primary"] = (10, 12, 14) if _luma(c["primary"]) > 0.55 else (255, 255, 255)
     return c
+
+
+# ------------------------------------------------------- 机器主题（跨应用共享）
+
+# 设备上所有 Zero* 应用共用一份主题：改一处，四个应用一起跟随。
+# 查找顺序：环境变量 CPZ_THEME → ~/.config/cpz/theme.conf → /etc/cpz/theme.conf
+# 文件格式（INI）：
+#     [theme]
+#     appearance = dark        # dark / light / auto
+#     accent     = #63e2b7     # 主色
+#     primary    =             # 也能逐项覆盖 Naive UI token，留空=不覆盖
+MACHINE_PATHS = ("~/.config/cpz/theme.conf", "/etc/cpz/theme.conf")
+
+_OVERRIDABLE = tuple(TOKENS["dark"].keys())
+
+
+def _read_ini(path):
+    """极简 INI：只认 [section] 和 key = value，行首 # / ; 才是注释。
+
+    不能把行内 # 当注释 —— 颜色值本身就是 #rrggbb。
+    """
+    data, section = {}, ""
+    with open(path, "r", encoding="utf-8") as f:
+        for raw in f:
+            line = raw.strip()
+            if not line or line[0] in "#;":
+                continue
+            if line[0] == "[" and line[-1] == "]":
+                section = line[1:-1].strip().lower()
+                continue
+            if "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k, v = k.strip().lower(), v.strip()
+            if len(v) >= 2 and v[0] in "\"'" and v[-1] == v[0]:
+                v = v[1:-1].strip()
+            data[(section, k)] = v
+    return data
+
+
+def machine_theme(paths=None, env=None):
+    """读取机器主题，返回 {"appearance": str, "colors": dict, "source": str}。
+
+    没有可用配置时回到内置深色色板；source 为空表示用的是内置色板。
+    """
+    env = os.environ if env is None else env
+    order = ([env["CPZ_THEME"]] if env.get("CPZ_THEME") else []) + list(paths or MACHINE_PATHS)
+    for p in order:
+        p = os.path.expanduser(p)
+        if not os.path.isfile(p):
+            continue
+        try:
+            data = _read_ini(p)
+        except OSError:
+            continue
+        colors = {k: v for (s, k), v in data.items()
+                  if s == "theme" and k in _OVERRIDABLE and _hex_ok(v)}
+        accent = data.get(("theme", "accent"), "")
+        if _hex_ok(accent):
+            colors.setdefault("primary", accent)
+        want = data.get(("theme", "appearance"), "auto").strip().lower()
+        if want not in TOKENS:          # auto / 写错的值
+            want = (env.get("CPZ_APPEARANCE") or "dark").strip().lower()
+        return {"appearance": want if want in TOKENS else "dark",
+                "colors": colors, "source": p}
+
+    want = (env.get("CPZ_APPEARANCE") or "dark").strip().lower()
+    return {"appearance": want if want in TOKENS else "dark", "colors": {}, "source": ""}
+
+
+def resolve_machine(cfg, paths=None, env=None):
+    """按「应用配置 → 机器主题」定最终配色。
+
+    应用配置 appearance 为 auto（默认）时跟随机器；写死 dark / light 则单独固定。
+    返回 (颜色表, 实际外观, 主题来源)。
+    """
+    m = machine_theme(paths, env)
+    want = str(cfg.get("appearance") or "auto").strip().lower()
+    appearance = m["appearance"] if want == "auto" else want
+    if appearance not in TOKENS:
+        appearance = "dark"
+    accent = (cfg.get("accent") or "").strip() or None
+    return resolve(appearance, m["colors"], accent), appearance, m["source"]
 
 
 # ------------------------------------------------------------------ 图标

@@ -6,13 +6,19 @@
 import json
 import os
 
+# 主题机制改版号：老配置（没有这个键）里的 appearance 是写死的默认值，
+# 不能当成用户的选择，load 时会按「跟随机器主题」处理。
+THEME_VERSION = 2
+
 APP_ID = "zerotuner"
 
 DEFAULTS = {
     "font": "",
     "font_bold": "",
     "icon_font": "",
-    "appearance": "dark",          # dark / light，跟系统内置界面同一套色板
+    "appearance": "auto",          # auto=跟随机器主题；也可写死 dark / light
+    "accent": "",                  # 留空=用机器主题主色（~/.config/cpz/theme.conf）
+    "theme_version": 2,
     "a4": 440.0,                   # 校准音高：440 / 442 / 435 / 415
     "instrument": "guitar",
     "preset": 0,
@@ -50,6 +56,27 @@ BOLD_CANDIDATES = [
 def user_config_path():
     base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
     return os.path.join(base, APP_ID, "config.json")
+
+
+def save_appearance(value, path=None):
+    """把外观选择落到用户配置，返回写入路径。"""
+    p = os.path.expanduser(path or user_config_path())
+    data = {}
+    if os.path.exists(p):
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            data = {}
+    if not isinstance(data, dict):
+        data = {}
+    data["appearance"] = value
+    data["theme_version"] = THEME_VERSION
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    return p
 
 
 def _first(cfg, key, candidates):
@@ -92,6 +119,10 @@ def load(path=None):
                     _merge(cfg, json.load(f))
             except Exception as e:      # 配置坏了不能让应用起不来
                 print("[warn] 读取 %s 失败: %s" % (p, e))
+    # 老配置里的 appearance 不算数，统一按「跟随机器主题」处理
+    if cfg.get("theme_version", 0) < THEME_VERSION:
+        cfg["appearance"] = "auto"
+        cfg["theme_version"] = THEME_VERSION
     cfg["_font_path"] = find_font(cfg)
     cfg["_bold_path"] = find_bold_font(cfg)
     cfg["_icon_path"] = find_icon_font(cfg)
@@ -108,7 +139,7 @@ def _merge(base, extra):
 
 def save(cfg, path=None):
     """只落盘用户可调的那几项，别把字体探测结果写进去。"""
-    keys = ("appearance", "a4", "instrument", "preset", "auto",
+    keys = ("appearance", "accent", "a4", "instrument", "preset", "auto",
             "mic_device", "sample_rate", "tone_gain", "save_state")
     data = {k: cfg[k] for k in keys if k in cfg}
     path = path or user_config_path()

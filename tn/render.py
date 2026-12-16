@@ -34,8 +34,7 @@ GAUGE_SPAN = 50.0                 # 满量程 ±50 音分
 class Renderer:
     def __init__(self, cfg):
         self.cfg = cfg
-        self.appearance = cfg.get("appearance", "dark")
-        self.c = theme.resolve(self.appearance)
+        self.refresh_theme(cfg)
         self.font_path = cfg.get("_font_path")
         self.bold_path = cfg.get("_bold_path") or self.font_path
         self.icon_path = cfg.get("_icon_path")
@@ -45,6 +44,13 @@ class Renderer:
         self._img = None
         self.status_override = None      # 预览时注入假电量
         self.fixed_time = cfg.get("_fixed_time") or ""
+
+    def refresh_theme(self, cfg=None):
+        """改完 appearance 后重算颜色：字体缓存不动，只换配色。"""
+        if cfg is not None:
+            self.cfg = cfg
+        self.c, self.appearance, self.theme_source = theme.resolve_machine(self.cfg)
+        return self.appearance
 
     # ---------------------------------------------------------------- 字体
 
@@ -407,12 +413,13 @@ class Renderer:
             ("Tab", "换乐器"),
             ("Z / C", "上 / 下一个调弦"),
             ("4 - 8", "底部五个动作"),
+            ("9 / fn+P", "深色 / 浅色"),
         ]
         y = BODY_Y + 5
         for k, v in rows:
             self.t(d, (10, y), k, 11, c["primary"], "lt", bold=True)
             self.t(d, (64, y), v, 11, c["text"], "lt")
-            y += 15
+            y += 13
 
         # 右栏：当前调弦的目标频率，对着调最有用
         x = 214

@@ -9,7 +9,7 @@ import math
 import time
 from collections import deque
 
-from . import instruments, pitch, theme
+from . import config, instruments, pitch, theme
 
 A4_CHOICES = (440.0, 442.0, 435.0, 415.0)
 
@@ -196,6 +196,26 @@ class App:
         self.message_tone = self._TONES.get(tone, tone)
         self.message_until = time.time() + seconds
 
+    # ------------------------------------------------------------ 外观
+
+    THEME_CYCLE = ("auto", "dark", "light")
+    THEME_LABEL = {"auto": "跟随机器", "dark": "深色", "light": "浅色"}
+
+    def toggle_theme(self):
+        """fn+P(F12)：跟随机器 → 深色 → 浅色 → 跟随机器，立即生效并记住。"""
+        cur = str(self.cfg.get("appearance") or "auto").lower()
+        idx = self.THEME_CYCLE.index(cur) if cur in self.THEME_CYCLE else 0
+        nxt = self.THEME_CYCLE[(idx + 1) % len(self.THEME_CYCLE)]
+        self.cfg["appearance"] = nxt
+        self.cfg["theme_version"] = config.THEME_VERSION
+        self.R.refresh_theme(self.cfg)
+        try:
+            config.save_appearance(nxt)
+            self.toast("外观：" + self.THEME_LABEL[nxt], "normal", 2.2)
+        except OSError as e:
+            print("[warn] 保存外观失败:", e)
+            self.toast("外观：" + self.THEME_LABEL[nxt] + "（没记住）", "warn", 2.0)
+
     def save(self):
         if not self.cfg.get("save_state", True):
             return
@@ -211,6 +231,9 @@ class App:
             self._one(k)
 
     def _one(self, k):
+        if k in ("f12", "9"):               # 外观切换（9 单击 / fn+P）
+            self.toggle_theme()
+            return
         if self.page == "help":
             if k in ("esc", "enter", "8", "h"):
                 self.page = "tuner"
