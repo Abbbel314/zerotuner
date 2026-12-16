@@ -110,7 +110,7 @@ def build(version, arch, out_dir):
 
     # 启动器
     launcher = ("#!/bin/sh\n"
-                "exec /usr/bin/python3 %s/main.py \"$@\"\n" % APP_DIR).encode()
+                "exec /usr/bin/python3 /opt/zerotuner/main.py \"$@\"\n").encode()
     entries.append(("./usr/bin/%s" % PKG, launcher, 0o755, mtime))
 
     # APPLaunch 入口 + 图标
