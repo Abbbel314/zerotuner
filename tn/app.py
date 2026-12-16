@@ -111,7 +111,8 @@ class App:
 
     def footer_actions(self):
         if self.page == "help":
-            return [("Esc", "返回")]
+            # 底部 5 格固定对应 4~8 键：任意键（含 4）都能返回，显示成 4 返回 才对齐
+            return ["返回"]
         return [("4", "乐器"), ("5", "调弦"), ("6", "参考"),
                 ("7", "校准"), ("8", "帮助")]
 
